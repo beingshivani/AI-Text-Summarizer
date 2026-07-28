@@ -39,9 +39,21 @@ if st.button("Summarize", type="primary", use_container_width=True):
         st.subheader("Summary")
         st.write(summary)
 
+        # ---------- Effective reduction stats ----------
         word_count_before = len(text_input.split())
         word_count_after = len(summary.split())
-        st.caption(
-            f"Original: {word_count_before} words → Summary: {word_count_after} words "
-            f"({round(100 * (1 - word_count_after / max(word_count_before, 1)))}% shorter)"
-        )
+        word_reduction_pct = 100 * (1 - word_count_after / max(word_count_before, 1))
+
+        token_count_before = len(summarizer.tokenizer.encode(text_input))
+        token_count_after = len(summarizer.tokenizer.encode(summary))
+        token_reduction_pct = 100 * (1 - token_count_after / max(token_count_before, 1))
+
+        compression_ratio = word_count_before / max(word_count_after, 1)
+
+        st.subheader("Reduction Stats")
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Word reduction", f"{word_reduction_pct:.1f}%",
+                   f"{word_count_before} → {word_count_after} words")
+        m2.metric("Token reduction", f"{token_reduction_pct:.1f}%",
+                   f"{token_count_before} → {token_count_after} tokens")
+        m3.metric("Compression ratio", f"{compression_ratio:.2f}:1")
