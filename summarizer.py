@@ -34,7 +34,7 @@ class AbstractiveSummarizer:
         self.tokenizer.save_pretrained(self.local_dir)
         self.model.save_pretrained(self.local_dir)
 
-    def _chunk_text(self, text, chunk_word_size=600):
+    def _chunk_text(self, text, chunk_word_size=600, overlap=50):
         """
         Long documents exceed the model's max token limit (~1024 tokens for BART).
         Split into word-based chunks so each chunk summarizes cleanly on its own.
