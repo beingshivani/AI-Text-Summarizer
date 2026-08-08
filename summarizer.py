@@ -1,6 +1,7 @@
 import os
 import torch
 from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+from rouge_score import rouge_scorer
 
 
 class AbstractiveSummarizer:
@@ -85,3 +86,32 @@ class AbstractiveSummarizer:
             return self._generate(combined, max_length, min_length)
 
         return combined
+        
+    def evaluate_rouge(self, generated_summary, reference_summary):
+        """
+        Compares a generated summary against a human-written reference summary
+        using ROUGE-1, ROUGE-2, and ROUGE-L F1 scores.
+ 
+        ROUGE-1: unigram (single word) overlap - measures basic content coverage.
+        ROUGE-2: bigram (two-word sequence) overlap - measures phrasing/fluency alignment.
+        ROUGE-L: longest common subsequence - measures sentence-level structural similarity.
+ 
+        Args:
+            generated_summary: the summary produced by this model (e.g. from summarize()).
+            reference_summary: the human-written "ground truth" summary to compare against.
+ 
+        Returns:
+            dict with rouge1, rouge2, and rougeL F1 scores, each rounded to 4 decimals.
+        """
+        scorer = rouge_scorer.RougeScorer(
+            ["rouge1", "rouge2", "rougeL"], use_stemmer=True
+        )
+        # Note the argument order: reference first, generated second.
+        scores = scorer.score(reference_summary, generated_summary)
+ 
+        return {
+            "rouge1": round(scores["rouge1"].fmeasure, 4),
+            "rouge2": round(scores["rouge2"].fmeasure, 4),
+            "rougeL": round(scores["rougeL"].fmeasure, 4),
+        }
+   
